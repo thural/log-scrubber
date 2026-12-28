@@ -1,12 +1,9 @@
 package dev.logscrubber;
 
+import java.io.IOException;
 import java.io.PrintStream;
 
 public class Main {
-
-    enum FilterLevel {
-        ERROR, WARN, ALL
-    }
 
     public static void main(String[] args) {
         if (args.length == 0) {
@@ -49,7 +46,27 @@ public class Main {
             }
         }
 
-        System.out.println("Level: " + level + ", Out: " + outputPath + ", Input: " + inputPath);
+        if (inputPath == null) {
+            System.err.println("Error: Missing input file path.");
+            printUsage(System.err);
+            System.exit(1);
+        }
+
+        LogScrubberService service = new LogScrubberService();
+        try {
+            LogSummary summary = service.scrubFile(inputPath, level);
+
+            summary.matchedLines().forEach(System.out::println);
+
+            System.out.println("\n--- Summary ---");
+            System.out.println("Total lines : " + summary.totalLines());
+            System.out.println("WARN count  : " + summary.warnCount());
+            System.out.println("ERROR count : " + summary.errorCount());
+            System.out.println("Error gaps  : " + summary.errorGaps());
+        } catch (IOException e) {
+            System.err.println("Error reading file: " + e.getMessage());
+            System.exit(1);
+        }
     }
 
     private static void printUsage(PrintStream out) {
