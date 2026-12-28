@@ -2,70 +2,51 @@ package dev.logscrubber;
 
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class Main {
 
     public static void main(String[] args) {
-        if (args.length == 0) {
+        CliConfig config;
+        try {
+            config = CliConfig.parse(args);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Error: " + e.getMessage());
             printUsage(System.err);
             System.exit(1);
+            return;
         }
 
-        FilterLevel level = FilterLevel.WARN;
-        String outputPath = null;
-        String inputPath = null;
-
-        for (String arg : args) {
-            switch (arg) {
-                case "--help", "-h" -> {
-                    printUsage(System.out);
-                    System.exit(0);
-                }
-                case String s when s.startsWith("--level=") -> {
-                    String rawLevel = s.substring("--level=".length()).toUpperCase();
-                    try {
-                        level = FilterLevel.valueOf(rawLevel);
-                    } catch (IllegalArgumentException e) {
-                        System.err.println("Invalid filter level: " + rawLevel + ". Expected: ERROR, WARN, or ALL.");
-                        System.exit(1);
-                    }
-                }
-                case String s when s.startsWith("--out=") -> {
-                    String value = s.substring("--out=".length());
-                    if (value.isEmpty()) {
-                        System.err.println("Error: --out= requires a non-empty file path.");
-                        System.exit(1);
-                    }
-                    outputPath = value;
-                }
-                case String s when s.startsWith("--") -> {
-                    System.err.println("Unknown option: " + s);
-                    System.exit(1);
-                }
-                default -> inputPath = arg;
-            }
-        }
-
-        if (inputPath == null) {
-            System.err.println("Error: Missing input file path.");
-            printUsage(System.err);
-            System.exit(1);
+        if (config.helpRequested()) {
+            printUsage(System.out);
+            System.exit(0);
+            return;
         }
 
         LogScrubberService service = new LogScrubberService();
+        ReportFormatter formatter = new ReportFormatter();
+
         try {
-            LogSummary summary = service.scrubFile(inputPath, level);
-
-            summary.matchedLines().forEach(System.out::println);
-
-            System.out.println("\n--- Summary ---");
-            System.out.println("Total lines : " + summary.totalLines());
-            System.out.println("WARN count  : " + summary.warnCount());
-            System.out.println("ERROR count : " + summary.errorCount());
-            System.out.println("Error gaps  : " + summary.errorGaps());
+            LogSummary summary = service.scrubFile(config.inputPath(), config.level());
+            String report = formatter.format(summary);
+            writeOutput(config, report);
         } catch (IOException e) {
-            System.err.println("Error reading file: " + e.getMessage());
+            System.err.println("I/O error: " + e.getMessage());
             System.exit(1);
+        }
+    }
+
+    private static void writeOutput(CliConfig config, String report) throws IOException {
+        if (config.outputPath().isPresent()) {
+            Path outPath = Path.of(config.outputPath().get());
+            if (outPath.getParent() != null) {
+                Files.createDirectories(outPath.getParent());
+            }
+            Files.writeString(outPath, report);
+            System.out.println("Report written to: " + outPath);
+        } else {
+            System.out.print(report);
         }
     }
 
