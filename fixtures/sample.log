@@ -1,0 +1,7 @@
+2026-12-28T08:00:01.120Z INFO [main] Application started on port 8080 
+2026-12-28T08:00:14.450Z INFO [http-nio-8080-exec-1] User login attempt for email=alice.smith@example.com
+2026-12-28T08:01:02.010Z WARN [http-nio-8080-exec-2] Slow query detected (420ms) for user bob.jones+dev@company.org 
+2026-12-28T08:01:05.300Z ERROR [http-nio-8080-exec-3] Payment declined for card 4532-1234-5678-9010 (user: alice.smith@example.com) 
+2026-12-28T08:01:06.150Z ERROR [http-nio-8080-exec-4] Token validation failed: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV\_adQssw5c MALFORMED\_LINE\_WITHOUT\_TIMESTAMP DEBUG raw payload dump: card=5412345678901234 2026-12-28T08:04:40.000Z WARN [scheduler-1] Retry queue approaching threshold (85%) 
+2026-12-28T08:04:41.250Z ERROR [http-nio-8080-exec-5] Upstream timeout calling billing-service; auth=eyJhbGciOiJSUzI1NiJ9.eyJ1c2VyIjoiYWRtaW4ifQ.dBjftJeZ4CVP-mB92K27uhbUJU1p1r\_wW1gFWFOEjXk java.net.SocketTimeoutException: Read timed out at java.base/sun.nio.ch.NioSocketImpl.timedRead(NioSocketImpl.java:278) 
+2026-12-28T08:09:15.900Z INFO [http-nio-8080-exec-6] Health check passed
