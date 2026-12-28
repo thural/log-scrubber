@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 public class LogScrubberService {
 
     private final LogParser parser = new LogParser();
+    private final SensitiveDataMasker masker = new SensitiveDataMasker();
 
     public LogSummary scrubFile(String inputFilePath, FilterLevel filterLevel) throws IOException {
         Path path = Path.of(inputFilePath);
@@ -53,7 +54,7 @@ public class LogScrubberService {
                 }
 
                 if (matchesFilter(severity, filterLevel)) {
-                    matchedLines.add(rawLine);
+                    matchedLines.add(masker.mask(rawLine));
                 }
             }
         }
