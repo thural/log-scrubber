@@ -1,5 +1,6 @@
 package dev.logscrubber;
 
+import java.io.IOException;
 import java.io.PrintStream;
 
 public class Main {
@@ -49,7 +50,19 @@ public class Main {
             }
         }
 
-        System.out.println("Level: " + level + ", Out: " + outputPath + ", Input: " + inputPath);
+        if (inputPath == null) {
+            System.err.println("Error: Missing input file path.");
+            printUsage(System.err);
+            System.exit(1);
+        }
+
+        LogScrubberService service = new LogScrubberService();
+        try {
+            service.inspectFile(inputPath);
+        } catch (IOException e) {
+            System.err.println("Error reading file: " + e.getMessage());
+            System.exit(1);
+        }
     }
 
     private static void printUsage(PrintStream out) {
