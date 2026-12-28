@@ -5,10 +5,6 @@ import java.io.PrintStream;
 
 public class Main {
 
-    enum FilterLevel {
-        ERROR, WARN, ALL
-    }
-
     public static void main(String[] args) {
         if (args.length == 0) {
             printUsage(System.err);
@@ -58,7 +54,15 @@ public class Main {
 
         LogScrubberService service = new LogScrubberService();
         try {
-            service.inspectFile(inputPath);
+            LogSummary summary = service.scrubFile(inputPath, level);
+
+            summary.matchedLines().forEach(System.out::println);
+
+            System.out.println("\n--- Summary ---");
+            System.out.println("Total lines : " + summary.totalLines());
+            System.out.println("WARN count  : " + summary.warnCount());
+            System.out.println("ERROR count : " + summary.errorCount());
+            System.out.println("Error gaps  : " + summary.errorGaps());
         } catch (IOException e) {
             System.err.println("Error reading file: " + e.getMessage());
             System.exit(1);
